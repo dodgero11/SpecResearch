@@ -5,10 +5,11 @@ describe('WorkflowService', () => {
   it('resumes at the persisted current step without rerunning completed steps', async () => {
     const executeStep = jest.fn().mockResolvedValue({ judged: true });
     const update = jest.fn().mockResolvedValue({});
+    const powerBi = { publish: jest.fn() };
     const prisma = {
       workflowRun: {
         findUnique: jest.fn().mockResolvedValue({
-          id: 'run-1', currentStep: 7, completedSteps: [1, 2, 3, 4, 5, 6], artifacts: {}, status: WorkflowStatus.FAILED,
+          id: 'run-1', projectId: 'project-1', currentStep: 7, completedSteps: [1, 2, 3, 4, 5, 6], artifacts: {}, status: WorkflowStatus.FAILED,
         }),
         update,
       },
@@ -19,7 +20,7 @@ describe('WorkflowService', () => {
       },
       $transaction: jest.fn().mockResolvedValue([]),
     };
-    const service = new WorkflowService(prisma as never);
+    const service = new WorkflowService(prisma as never, powerBi as never);
 
     await service.startOrResume('run-1', executeStep, 7);
 
@@ -28,11 +29,17 @@ describe('WorkflowService', () => {
     expect(prisma.workflowRun.update).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ currentStep: 8, status: WorkflowStatus.COMPLETED }),
     }));
+    expect(powerBi.publish).toHaveBeenCalledWith(expect.objectContaining({
+      eventType: 'workflow',
+      projectId: 'project-1',
+      workflowRunId: 'run-1',
+      status: WorkflowStatus.COMPLETED,
+    }));
     expect(ComponentStatus.COMPLETED).toBe('COMPLETED');
   });
 
   it('classifies transient provider failures as retryable and malformed errors as terminal', () => {
-    const service = new WorkflowService({} as never);
+    const service = new WorkflowService({} as never, { publish: jest.fn() } as never);
 
     expect(service.shouldRetryError(new Error('Request timed out'))).toBe(true);
     expect(service.shouldRetryError(new Error('429 Too Many Requests'))).toBe(true);

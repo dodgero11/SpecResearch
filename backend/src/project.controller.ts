@@ -12,6 +12,16 @@ export class ProjectController {
     return this.projects.create(body.title);
   }
 
+  @Get(':projectId/summary')
+  summary(@Param('projectId') projectId: string) {
+    return this.projects.summary(projectId);
+  }
+
+  @Get(':projectId/specs')
+  history(@Param('projectId') projectId: string) {
+    return this.projects.history(projectId);
+  }
+
   @Get(':projectId/spec/latest')
   latest(@Param('projectId') projectId: string) {
     return this.projects.latestSpec(projectId).then(toSpecResponse);

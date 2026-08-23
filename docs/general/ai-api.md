@@ -153,6 +153,7 @@ The API key belongs only in backend runtime configuration, for example:
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/spec_research_loop?schema=public
 PORT=3000
 INTERNAL_API_KEY=<secret-for-internal-diagnostics>
+BI_SERVICE_URL=http://localhost:4001/events
 LLM_PROVIDER=openai
 LLM_API_KEY=<secret>
 LLM_MODEL=<model-name>

@@ -2,6 +2,7 @@ export type RuntimeConfig = {
   DATABASE_URL: string;
   PORT: number;
   INTERNAL_API_KEY: string;
+  BI_SERVICE_URL?: string;
 };
 
 export function getRequiredConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig {
@@ -25,5 +26,6 @@ export function getRequiredConfig(env: NodeJS.ProcessEnv = process.env): Runtime
     DATABASE_URL: databaseUrl,
     PORT: Number(portValue),
     INTERNAL_API_KEY: internalApiKey,
+    BI_SERVICE_URL: env.BI_SERVICE_URL?.trim() || undefined,
   };
 }

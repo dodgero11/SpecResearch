@@ -15,7 +15,10 @@ import { DecisionController } from './decision.controller';
 import { ConfirmationController } from './confirmation.controller';
 import { JudgeController } from './judge.controller';
 import { VerificationController } from './verification.controller';
+import { SpecCardController } from './spec-card.controller';
+import { SpecCardService } from './spec-card.service';
 import { LocalLlmAdapter, LocalNliAdapter, LocalRerankAdapter, LocalSearchAdapter } from './integrations/local.adapters';
+import { PowerBiService } from './power-bi.service';
 
 const localLlmAdapter: LlmPort = new LocalLlmAdapter();
 const localSearchAdapter: SearchPort = new LocalSearchAdapter();
@@ -23,7 +26,7 @@ const localRerankAdapter: RerankPort = new LocalRerankAdapter();
 const localNliAdapter: NliPort = new LocalNliAdapter();
 
 @Module({
-  controllers: [ProjectController, WorkflowController, HealthController, DecisionController, ConfirmationController, JudgeController, VerificationController],
+  controllers: [ProjectController, WorkflowController, HealthController, DecisionController, ConfirmationController, JudgeController, VerificationController, SpecCardController],
   providers: [
     PrismaService,
     ProjectService,
@@ -33,11 +36,13 @@ const localNliAdapter: NliPort = new LocalNliAdapter();
     VerificationService,
     DecisionService,
     ConfirmationService,
+    SpecCardService,
+    PowerBiService,
     { provide: LLM_PORT, useValue: localLlmAdapter },
     { provide: SEARCH_PORT, useValue: localSearchAdapter },
     { provide: RERANK_PORT, useValue: localRerankAdapter },
     { provide: NLI_PORT, useValue: localNliAdapter },
   ],
-  exports: [ProjectService, ContextBuilderService, WorkflowService, JudgeService, VerificationService, DecisionService, ConfirmationService],
+  exports: [ProjectService, ContextBuilderService, WorkflowService, JudgeService, VerificationService, DecisionService, ConfirmationService, SpecCardService, PowerBiService],
 })
 export class AppModule {}

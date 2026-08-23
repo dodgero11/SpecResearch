@@ -45,6 +45,17 @@ and send `x-api-key: $xApiKey` with requests to `/internal/ai/*` endpoints.
 
 The API is available at `http://localhost:3000`.
 
+To publish workflow and decision events automatically, run the BI service and
+set the runtime environment variable in PowerShell before starting the backend:
+
+```powershell
+$env:BI_SERVICE_URL="http://localhost:4001/events"
+```
+
+The Power BI push URL remains configured only in `backend/bi/.env`. The NestJS
+backend reads environment variables supplied by the process; it does not load
+`.env` files by itself.
+
 ## Automated tests
 
 ```powershell

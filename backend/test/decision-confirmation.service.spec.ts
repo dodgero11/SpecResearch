@@ -10,12 +10,20 @@ describe('DecisionService and ConfirmationService', () => {
         findMany: jest.fn().mockResolvedValue([{ id: 'decision-1' }, { id: 'decision-2' }]),
       },
     };
-    const service = new DecisionService(prisma as never);
+    const powerBi = { publish: jest.fn() };
+    const service = new DecisionService(prisma as never, powerBi as never);
 
     await service.record('project-1', 'ACCEPT', 'gap-judge', { accepted: true });
     await service.record('project-1', 'OVERRIDE', 'gap-judge', { accepted: false });
 
     expect(prisma.decisionLog.create).toHaveBeenCalledTimes(2);
+    expect(powerBi.publish).toHaveBeenCalledTimes(2);
+    expect(powerBi.publish).toHaveBeenLastCalledWith(expect.objectContaining({
+      eventType: 'decision',
+      projectId: 'project-1',
+      decisionId: 'decision-1',
+      status: 'OVERRIDE',
+    }));
   });
 
   it('persists and answers confirmation questions', async () => {

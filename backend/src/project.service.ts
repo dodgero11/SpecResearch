@@ -23,6 +23,38 @@ export class ProjectService {
     return project.latestSpec;
   }
 
+  async history(projectId: string) {
+    const project = await this.prisma.researchProject.findUnique({
+      where: { id: projectId },
+      select: { id: true, title: true, specs: { orderBy: { version: 'asc' } } },
+    });
+    if (!project) throw new NotFoundException(`Project ${projectId} was not found`);
+    return { project: { id: project.id, title: project.title }, specs: project.specs.map((spec) => ({ id: spec.id, version: spec.version, data: spec.data, createdAt: spec.createdAt.toISOString() })) };
+  }
+
+  async summary(projectId: string) {
+    const project = await this.prisma.researchProject.findUnique({
+      where: { id: projectId },
+      include: {
+        latestSpec: { include: { cards: { orderBy: { createdAt: 'asc' } } } },
+        cardLinks: { orderBy: { createdAt: 'asc' } },
+        decisions: { orderBy: { createdAt: 'asc' } },
+        runs: { orderBy: { updatedAt: 'desc' }, take: 10 },
+      },
+    });
+    if (!project) throw new NotFoundException(`Project ${projectId} was not found`);
+    const confirmations = await this.prisma.confirmationQuestion.findMany({ where: { projectId }, orderBy: { createdAt: 'asc' } });
+    return {
+      project: { id: project.id, title: project.title },
+      latestSpec: project.latestSpec ? { id: project.latestSpec.id, version: project.latestSpec.version, data: project.latestSpec.data, createdAt: project.latestSpec.createdAt.toISOString() } : null,
+      cards: project.latestSpec?.cards ?? [],
+      links: project.latestSpec ? project.cardLinks.filter((link) => link.specIterationId === project.latestSpec?.id) : [],
+      decisions: project.decisions,
+      confirmations,
+      workflows: project.runs,
+    };
+  }
+
   async createSpec(projectId: string, data: SpecData, idempotencyKey?: string): Promise<SpecIteration> {
     return this.prisma.$transaction(async (transaction) => {
       if (idempotencyKey) {

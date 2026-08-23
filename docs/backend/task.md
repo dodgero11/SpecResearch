@@ -45,3 +45,8 @@ Tasks are independent only after their inputs and outputs are fixed. Each task o
 ## TASK-011: API error normalization and structured failures [IMPLEMENTED]
 **Scope:** consistent HTTP error envelope, request metadata propagation, and stable failure payloads across validation and application errors.  
 **Acceptance:** every handled error is returned through a consistent JSON structure including statusCode, error name, message, path, and method; the global filter is active in the Nest bootstrap.
+
+## TASK-012: Frontend workflow phases and decomposition cards [IMPLEMENTED]
+**Scope:** named six-phase product workflow, immutable decomposition cards, typed card statuses/types, graph links, and frontend-facing HTTP contracts.  
+**Implemented:** `WorkflowPhase`, `SpecCard`, `SpecCardLink`, stable card lineage, additive migrations, card/link CRUD routes, project summary/history reads, sequential phase transitions, phase-aware workflow responses, and complete HTTP coverage for the frontend workflow slice.  
+**Boundary:** persisted judge and verification result entities remain a separate AI/backend result-persistence task; internal AI routes remain protected and are not frontend endpoints.

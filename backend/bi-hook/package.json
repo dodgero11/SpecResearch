@@ -1,0 +1,12 @@
+{
+  "name": "spec-research-loop-personal-bi-hook",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal BI hook kept separate from the team backend.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "demo": "node index.js decision",
+    "check": "node --check index.js"
+  }
+}
